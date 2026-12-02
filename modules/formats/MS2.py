@@ -134,8 +134,9 @@ class Ms2Loader(MemStructLoader):
 				buffer_presence.dependency_name.pool_index = -1
 			else:
 				buffer_presence.dependency_name.pool_index = 0
-				buffer_presence.dependency_name.data = buffer_info.name
 				modelstream_name = f"{buffer_info.name}.model2stream"
+				# the dependency must include the extension, as in the original ovls
+				buffer_presence.dependency_name.data = modelstream_name
 				modelstream_loader = self.ovl.create_file(f"dummy/{modelstream_name}", modelstream_name, ovs_name=ovs_lut[buffer_info.name])
 				modelstream_loader.create_data(ms2_file.get_all_bytes(buffer_info))
 				self.streams.append(modelstream_loader)
@@ -153,6 +154,10 @@ class Ms2Loader(MemStructLoader):
 		# size_1 = sum of 0 + 1
 		# size_2 = 2
 
+		# PZ2 ms2s are bumped to internal version 56 on load (see get_version), but the game expects 54
+		# keep 56 in self.context for the field layout, only store 54 in the ovl
+		if self.ovl.game == "Planet Zoo 2" and self.header.version == 56:
+			self.header.version = 54
 		# write the final memstruct
 		self.write_memory_data()
 		# link some more pointers
