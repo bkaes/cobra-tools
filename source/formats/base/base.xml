@@ -103,6 +103,10 @@
         Grabs as many bytes as needed to align #ARG# bytes from the start of #TEMPLATE#
     </struct>
 
+    <struct name="PadAlignKeep">
+        Grabs as many bytes as needed to align #ARG# bytes from the start of #TEMPLATE#, and writes them back unchanged
+    </struct>
+
     <struct name="Blob" count="0" >
         Holds a chunk of bytes of a fixed size, given as #ARG#.
     </struct>

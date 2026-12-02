@@ -89,6 +89,16 @@ def set_pz16(context):
 	context.user_version._value = 8340
 
 
+def is_pz2(context):
+	if context.version == 20 and context.user_version in (8340, 8724, 8212):
+		return True
+
+
+def set_pz2(context):
+	context.version = 20
+	context.user_version._value = 8340
+
+
 def is_war(context):
 	if context.version == 262 and context.mani_version == 279:
 		return True
@@ -108,7 +118,7 @@ def set_ztuac(context):
 	context.version = 257
 
 
-games = Enum('Games', [('DISNEYLAND_ADVENTURES', 'Disneyland Adventures'), ('JURASSIC_WORLD_EVOLUTION', 'Jurassic World Evolution'), ('JURASSIC_WORLD_EVOLUTION_2', 'Jurassic World Evolution 2'), ('JURASSIC_WORLD_EVOLUTION_2_DEV', 'Jurassic World Evolution 2 Dev'), ('JURASSIC_WORLD_EVOLUTION_3', 'Jurassic World Evolution 3'), ('PLANET_COASTER', 'Planet Coaster'), ('PLANET_COASTER_2', 'Planet Coaster 2'), ('PLANET_ZOO', 'Planet Zoo'), ('WARHAMMER_AGE_OF_SIGMAR_REALMS_OF_RUIN', 'Warhammer Age of Sigmar - Realms of Ruin'), ('ZOO_TYCOON', 'Zoo Tycoon'), ('UNKNOWN', 'Unknown Game')])
+games = Enum('Games', [('DISNEYLAND_ADVENTURES', 'Disneyland Adventures'), ('JURASSIC_WORLD_EVOLUTION', 'Jurassic World Evolution'), ('JURASSIC_WORLD_EVOLUTION_2', 'Jurassic World Evolution 2'), ('JURASSIC_WORLD_EVOLUTION_2_DEV', 'Jurassic World Evolution 2 Dev'), ('JURASSIC_WORLD_EVOLUTION_3', 'Jurassic World Evolution 3'), ('PLANET_COASTER', 'Planet Coaster'), ('PLANET_COASTER_2', 'Planet Coaster 2'), ('PLANET_ZOO', 'Planet Zoo'), ('PLANET_ZOO_2', 'Planet Zoo 2'), ('WARHAMMER_AGE_OF_SIGMAR_REALMS_OF_RUIN', 'Warhammer Age of Sigmar - Realms of Ruin'), ('ZOO_TYCOON', 'Zoo Tycoon'), ('UNKNOWN', 'Unknown Game')])
 
 
 def get_game(context):
@@ -131,6 +141,8 @@ def get_game(context):
 		versions.extend([games.PLANET_ZOO])
 	if is_pz16(context):
 		versions.extend([games.PLANET_ZOO])
+	if is_pz2(context):
+		versions.extend([games.PLANET_ZOO_2])
 	if is_war(context):
 		versions.extend([games.WARHAMMER_AGE_OF_SIGMAR_REALMS_OF_RUIN])
 	if is_ztuac(context):
@@ -164,6 +176,8 @@ def set_game(context, game):
 		return set_pz(context)
 	if game in {games.PLANET_ZOO}:
 		return set_pz16(context)
+	if game in {games.PLANET_ZOO_2}:
+		return set_pz2(context)
 	if game in {games.WARHAMMER_AGE_OF_SIGMAR_REALMS_OF_RUIN}:
 		return set_war(context)
 	if game in {games.ZOO_TYCOON}:
@@ -191,7 +205,8 @@ pc = ManisVersion(id='PC', version=(257,), primary_games=[], all_games=[games.PL
 pc2 = ManisVersion(id='PC2', version=(262,), primary_games=[], all_games=[games.PLANET_COASTER_2])
 pz = ManisVersion(id='PZ', version=(260,), primary_games=[], all_games=[games.PLANET_ZOO])
 pz16 = ManisVersion(id='PZ16', version=(20,), user_version=(VersionInfo.from_value(8340), VersionInfo.from_value(8724), VersionInfo.from_value(8212),), primary_games=[], all_games=[games.PLANET_ZOO])
+pz2 = ManisVersion(id='PZ2', version=(20,), user_version=(VersionInfo.from_value(8340), VersionInfo.from_value(8724), VersionInfo.from_value(8212),), primary_games=[], all_games=[games.PLANET_ZOO_2])
 war = ManisVersion(id='WAR', version=(262,), primary_games=[], all_games=[games.WARHAMMER_AGE_OF_SIGMAR_REALMS_OF_RUIN])
 ztuac = ManisVersion(id='ZTUAC', version=(257,), primary_games=[], all_games=[games.ZOO_TYCOON])
 
-available_versions = [dla, jwe, jwe2, jwe2dev, jwe3, pc, pc2, pz, pz16, war, ztuac]
+available_versions = [dla, jwe, jwe2, jwe2dev, jwe3, pc, pc2, pz, pz16, pz2, war, ztuac]

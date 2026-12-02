@@ -2,6 +2,7 @@ from typing import Union
 from generated.array import Array
 from generated.base_struct import BaseStruct
 from generated.formats.base.structs.PadAlign import PadAlign
+from generated.formats.base.structs.PadAlignKeep import PadAlignKeep
 from generated.formats.ms2.structs.Bone import Bone
 from generated.formats.ms2.structs.BonePointer import BonePointer
 from generated.formats.ms2.structs.IKInfo import IKInfo
@@ -43,6 +44,7 @@ class BoneInfo(BaseStruct):
     zero_1: int
     zero_2: int
     zero_3: int
+    zero_pz_2: int
     names_ref: Empty
     name_indices: Array[int]
     inventory_name_indices: Array[int]
@@ -52,7 +54,7 @@ class BoneInfo(BaseStruct):
     parents: Array[int]
     enumeration: Array[int]
     jwe_3_nibbles: Array[int]
-    parents_padding: PadAlign[object]
+    parents_padding: Union[PadAlignKeep[object], PadAlign[object]]
     enumeration: Union[Array[Array[int]], Array[int]]
     inventory_datas: Array[Array[int]]
     weirdness: Array[int]

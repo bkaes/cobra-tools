@@ -34,6 +34,8 @@ class BoneInfo(BaseStruct):
 		# ?
 		self.war_b = name_type_map['Ushort'](self.context, 0, None)
 		self.bind_matrix_count = name_type_map['Uint64'](self.context, 0, None)
+
+		# PZ2 has one less
 		self.zeros = Array(self.context, 0, None, (0,), name_type_map['Uint64'])
 
 		# if inv_names_count = 1, also 1 for DLA
@@ -70,6 +72,9 @@ class BoneInfo(BaseStruct):
 		self.zero_1 = name_type_map['Uint64'].from_value(0)
 		self.zero_2 = name_type_map['Uint64'].from_value(0)
 		self.zero_3 = name_type_map['Uint64'].from_value(0)
+
+		# PZ2 only
+		self.zero_pz_2 = name_type_map['Uint64'].from_value(0)
 		self.names_ref = name_type_map['Empty'](self.context, 0, None)
 		self.name_indices = Array(self.context, 0, None, (0,), name_type_map['Uint'])
 		self.inventory_name_indices = Array(self.context, 0, None, (0,), name_type_map['Ushort'])
@@ -91,7 +96,9 @@ class BoneInfo(BaseStruct):
 		self.jwe_3_nibbles = Array(self.context, 0, None, (0,), name_type_map['Ubyte'])
 
 		# align to 8 bytes
-		self.parents_padding = name_type_map['PadAlign'](self.context, 8, self.names_ref)
+
+		# align to 8 bytes; PZ2 sometimes stores a small non-zero value (1, 5, 6) in the first byte, so keep it
+		self.parents_padding = name_type_map['PadAlignKeep'](self.context, 8, self.names_ref)
 
 		# enumerates all bone indices
 
@@ -138,7 +145,8 @@ class BoneInfo(BaseStruct):
 		yield 'bone_limits', Array, (0, None, (2,), name_type_map['BonePointer']), (False, None), (lambda context: context.version >= 53, None)
 		yield 'war_b', name_type_map['Ushort'], (0, None), (False, None), (lambda context: context.version >= 53, None)
 		yield 'bind_matrix_count', name_type_map['Uint64'], (0, None), (False, None), (None, None)
-		yield 'zeros', Array, (0, None, (2,), name_type_map['Uint64']), (False, None), (None, None)
+		yield 'zeros', Array, (0, None, (2,), name_type_map['Uint64']), (False, None), (lambda context: not (context.version == 56), None)
+		yield 'zeros', Array, (0, None, (1,), name_type_map['Uint64']), (False, None), (lambda context: context.version == 56, None)
 		yield 'inv_data_count', name_type_map['Uint64'], (0, None), (False, None), (None, None)
 		yield 'bone_count', name_type_map['Uint64'], (0, None), (False, None), (None, None)
 		yield 'unknown_40', name_type_map['Uint64'], (0, None), (False, None), (None, None)
@@ -156,6 +164,7 @@ class BoneInfo(BaseStruct):
 		yield 'zero_1', name_type_map['Uint64'], (0, None), (False, 0), (None, None)
 		yield 'zero_2', name_type_map['Uint64'], (0, None), (False, 0), (lambda context: context.version <= 13, None)
 		yield 'zero_3', name_type_map['Uint64'], (0, None), (False, 0), (lambda context: (context.version == 47) or (context.version == 39), None)
+		yield 'zero_pz_2', name_type_map['Uint64'], (0, None), (False, 0), (lambda context: context.version == 56, None)
 		yield 'names_ref', name_type_map['Empty'], (0, None), (False, None), (None, None)
 		yield 'name_indices', Array, (0, None, (None,), name_type_map['Ushort']), (False, None), (lambda context: context.version <= 32, None)
 		yield 'name_indices', Array, (0, None, (None,), name_type_map['Uint']), (False, None), (lambda context: context.version >= 47, None)
@@ -167,7 +176,8 @@ class BoneInfo(BaseStruct):
 		yield 'parents', Array, (0, None, (None,), name_type_map['Ushort']), (False, None), (lambda context: context.version >= 53, None)
 		yield 'enumeration', Array, (0, None, (None,), name_type_map['Ushort']), (False, None), (lambda context: context.version >= 55, True)
 		yield 'jwe_3_nibbles', Array, (0, None, (None,), name_type_map['Ubyte']), (False, None), (lambda context: context.version >= 55, None)
-		yield 'parents_padding', name_type_map['PadAlign'], (8, None), (False, None), (lambda context: context.version >= 32, None)
+		yield 'parents_padding', name_type_map['PadAlign'], (8, None), (False, None), (lambda context: context.version >= 32 and not (context.version == 56), None)
+		yield 'parents_padding', name_type_map['PadAlignKeep'], (8, None), (False, None), (lambda context: context.version == 56, None)
 		yield 'enumeration', Array, (0, None, (None,), name_type_map['Ubyte']), (False, None), (lambda context: context.version <= 13, True)
 		yield 'enumeration', Array, (0, None, (None, 2,), name_type_map['Uint']), (False, None), (lambda context: 32 <= context.version <= 54, True)
 		yield 'inventory_datas', Array, (0, None, (None, 6,), name_type_map['Byte']), (False, None), (lambda context: context.version == 7, None)
@@ -198,7 +208,10 @@ class BoneInfo(BaseStruct):
 			yield 'bone_limits', Array, (0, None, (2,), name_type_map['BonePointer']), (False, None)
 			yield 'war_b', name_type_map['Ushort'], (0, None), (False, None)
 		yield 'bind_matrix_count', name_type_map['Uint64'], (0, None), (False, None)
-		yield 'zeros', Array, (0, None, (2,), name_type_map['Uint64']), (False, None)
+		if not (instance.context.version == 56):
+			yield 'zeros', Array, (0, None, (2,), name_type_map['Uint64']), (False, None)
+		if instance.context.version == 56:
+			yield 'zeros', Array, (0, None, (1,), name_type_map['Uint64']), (False, None)
 		yield 'inv_data_count', name_type_map['Uint64'], (0, None), (False, None)
 		yield 'bone_count', name_type_map['Uint64'], (0, None), (False, None)
 		yield 'unknown_40', name_type_map['Uint64'], (0, None), (False, None)
@@ -221,6 +234,8 @@ class BoneInfo(BaseStruct):
 			yield 'zero_2', name_type_map['Uint64'], (0, None), (False, 0)
 		if (instance.context.version == 47) or (instance.context.version == 39):
 			yield 'zero_3', name_type_map['Uint64'], (0, None), (False, 0)
+		if instance.context.version == 56:
+			yield 'zero_pz_2', name_type_map['Uint64'], (0, None), (False, 0)
 		yield 'names_ref', name_type_map['Empty'], (0, None), (False, None)
 		if instance.context.version <= 32:
 			yield 'name_indices', Array, (0, None, (instance.name_count,), name_type_map['Ushort']), (False, None)
@@ -239,8 +254,10 @@ class BoneInfo(BaseStruct):
 			yield 'enumeration', Array, (0, None, (instance.enum_count,), name_type_map['Ushort']), (False, None)
 		if instance.context.version >= 55:
 			yield 'jwe_3_nibbles', Array, (0, None, (int((instance.bone_count + 1) / 2),), name_type_map['Ubyte']), (False, None)
-		if instance.context.version >= 32:
+		if instance.context.version >= 32 and not (instance.context.version == 56):
 			yield 'parents_padding', name_type_map['PadAlign'], (8, instance.names_ref), (False, None)
+		if instance.context.version == 56:
+			yield 'parents_padding', name_type_map['PadAlignKeep'], (8, instance.names_ref), (False, None)
 		if instance.context.version <= 13 and instance.one:
 			yield 'enumeration', Array, (0, None, (instance.enum_count,), name_type_map['Ubyte']), (False, None)
 		if 32 <= instance.context.version <= 54 and instance.one:

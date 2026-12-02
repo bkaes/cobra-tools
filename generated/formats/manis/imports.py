@@ -22,6 +22,7 @@ type_module_name_map = {
 	'ZStringBufferPadded': 'generated.formats.base.structs.ZStringBufferPadded',
 	'PadAlign': 'generated.formats.base.structs.PadAlign',
 	'PadAlignFF': 'generated.formats.base.structs.PadAlignFF',
+	'PadAlignKeep': 'generated.formats.base.structs.PadAlignKeep',
 	'Blob': 'generated.formats.base.structs.Blob',
 	'FixedString': 'generated.formats.base.structs.FixedString',
 	'Vector2': 'generated.formats.manis.structs.Vector2',

@@ -60,6 +60,9 @@ class Ms2Loader(MemStructLoader):
 		if self.ovl.game == "Jurassic World Evolution 3":
 			logging.warning(f"Bumping ms2 version {version} to 55 to avoid version clash")
 			version = 55
+		elif self.ovl.game == "Planet Zoo 2":
+			logging.warning(f"Bumping ms2 version {version} to 56 to avoid version clash")
+			version = 56
 		self.context = Ms2Context()
 		self.context.version = version
 		self.context.biosyn = int(not self.ovl.is_dev)

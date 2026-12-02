@@ -551,7 +551,7 @@ class OvlFile(Header):
 
 	@property
 	def is_pc_2(self):
-		return self.game in ("Planet Coaster 2", "Jurassic World Evolution 3")
+		return self.game in ("Planet Coaster 2", "Jurassic World Evolution 3", "Planet Zoo 2")
 
 	@property
 	def game(self):
