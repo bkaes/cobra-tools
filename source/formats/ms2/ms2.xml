@@ -216,6 +216,15 @@
 		<member width="8" pos="5" name="bone_index" type="int"/>
 	</bitfield>
 
+	<bitfield name="WeightsFlagPZ2" storage="ushort">
+		Planet Zoo 2: like WeightsFlagPC2, but has_weights and bone_index sit one bit higher
+		<member width="3" pos="0" name="mesh_format" type="MeshFormat"/>
+		<member width="1" pos="3" name="material_effects" type="bool">if off: metal turns white, alpha is not used</member>
+		<member width="1" pos="4" name="unk_pz2" type="bool">?</member>
+		<member width="1" pos="5" name="has_weights" type="bool"/>
+		<member width="10" pos="6" name="bone_index" type="int"/>
+	</bitfield>
+
 	<bitfield name="ModelFlag" storage="uint">
 		Determines the data held by a mesh.
 		<member width="3" pos="0" name="unk" type="int">?</member>
@@ -644,7 +653,8 @@
 		<field name="vertex_count" type="ubyte"/>
 		<field name="weights_flag" type="WeightsFlag" until="51">determines if weights are used by this chunk</field>
 		<field name="weights_flag" type="WeightsFlagMalta" since="52" until="53">determines if weights are used by this chunk</field>
-		<field name="weights_flag" type="WeightsFlagPC2" since="54">determines if weights are used by this chunk</field>
+		<field name="weights_flag" type="WeightsFlagPC2" since="54" vercond="!#PZ2#">determines if weights are used by this chunk</field>
+		<field name="weights_flag" type="WeightsFlagPZ2" vercond="#PZ2#">determines if weights are used by this chunk</field>
 		<field name="zero" type="ubyte"/> <!-- always -->
 	</struct>
 
